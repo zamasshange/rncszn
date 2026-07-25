@@ -47,7 +47,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <CustomCursor />
         <SmoothScroll>{children}</SmoothScroll>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        <Analytics />
       </body>
     </html>
   )
