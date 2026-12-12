@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import Image from 'next/image'
+import { ProductImage } from '@/components/product-image'
 import Link from 'next/link'
 import { ArrowLeft, Heart, Minus, Plus } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
@@ -72,13 +72,11 @@ export default function ProductPage() {
 
         <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
           <div className="product-image relative aspect-square overflow-hidden">
-            <Image
+            <ProductImage
               src={product.image || '/placeholder.svg'}
               alt={product.name}
-              fill
               preload
               sizes="(max-width: 1023px) 100vw, 54vw"
-              className="object-contain p-[10%]"
             />
           </div>
 
