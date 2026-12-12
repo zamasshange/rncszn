@@ -1,15 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { SlidersHorizontal } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/sections/footer'
 import { ProductCard } from '@/components/product-card'
-import { getSiteProducts, products as staticProducts, type Product } from '@/lib/products'
+import { getSiteProducts, products as staticProducts } from '@/lib/products'
 
-const categories = ['All', 'Outerwear', 'Tops', 'Bottoms', 'Accessories', 'Dresses']
 const sorts = [
   { key: 'new', label: 'Newest' },
   { key: 'low', label: 'Price: Low to High' },
@@ -17,101 +13,69 @@ const sorts = [
 ] as const
 
 export default function ShopPage() {
-  const [allProducts, setAllProducts] = useState<Product[]>(staticProducts)
-  const [category, setCategory] = useState('All')
+  const [allProducts, setAllProducts] = useState(staticProducts)
+  const [category, setCategory] = useState('')
   const [sort, setSort] = useState<(typeof sorts)[number]['key']>('new')
 
   useEffect(() => {
     getSiteProducts().then(setAllProducts)
   }, [])
 
-  const filtered = useMemo(() => {
-    let list = allProducts.filter(
-      (p) => category === 'All' || p.category === category,
-    )
-    if (sort === 'low')
-      list = [...list].sort(
-        (a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price),
-      )
-    if (sort === 'high')
-      list = [...list].sort(
-        (a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price),
-      )
-    return list
-  }, [allProducts, category, sort])
+  const categories = [...new Set(allProducts.map((product) => product.category).filter(Boolean))].sort()
+  const selectedCategory = categories.includes(category) ? category : ''
+  const products = allProducts.filter((product) => !selectedCategory || product.category === selectedCategory)
+
+  if (sort !== 'new') {
+    const direction = sort === 'low' ? 1 : -1
+    products.sort((a, b) => direction * ((a.salePrice ?? a.price) - (b.salePrice ?? b.price)))
+  }
 
   return (
-    <main className="bg-background">
+    <>
       <Navbar />
-
-      <section className="mx-auto max-w-[1400px] px-5 pt-32 md:px-8 md:pt-40">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <Link href="/" className="hover:text-foreground">
-            Home
-          </Link>
-          <span>/</span>
-          <span className="text-foreground">Shop</span>
-        </div>
-        <h1 className="mt-6 text-balance font-serif text-5xl font-light leading-[0.95] text-foreground md:text-7xl">
-          The Collection
-        </h1>
-        <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">
-          {filtered.length} pieces from the archive — tees, heavyweights, girls
-          drop, and bottoms. Thrift-energy street, not mall luxury.
-        </p>
-      </section>
-
-      <section className="mx-auto mt-10 max-w-[1400px] px-5 md:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
+      <main className="store-container store-shop">
+        <h1 className="store-display">Shop<span className="store-accent">.</span></h1>
+        <div className="shop-toolbar">
+          <div className="shop-filters" role="group" aria-label="Product category">
+            <button
+              type="button"
+              aria-pressed={!selectedCategory}
+              className="store-label shop-filter"
+              onClick={() => setCategory('')}
+            >
+              All
+            </button>
+            {categories.map((name) => (
               <button
-                key={c}
-                onClick={() => setCategory(c)}
-                className={`rounded-full border px-4 py-2 text-xs uppercase tracking-[0.14em] transition-colors ${
-                  category === c
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'border-border text-foreground/70 hover:border-foreground/50'
-                }`}
+                type="button"
+                key={name}
+                aria-pressed={selectedCategory === name}
+                className="store-label shop-filter"
+                onClick={() => setCategory(name)}
               >
-                {c}
+                {name}
               </button>
             ))}
           </div>
-
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            <SlidersHorizontal className="size-4" />
+          <div className="flex items-center justify-between gap-4">
+            <p className="store-label text-muted-foreground" aria-live="polite">
+              {products.length} {products.length === 1 ? 'piece' : 'pieces'}
+            </p>
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-              className="cursor-pointer bg-transparent text-foreground outline-none"
+              onChange={(event) => setSort(event.target.value as typeof sort)}
+              className="store-label cursor-pointer bg-transparent py-2"
               aria-label="Sort products"
             >
-              {sorts.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
+              {sorts.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
             </select>
           </div>
         </div>
-
-        <motion.div
-          layout
-          className="mt-10 grid grid-cols-2 gap-5 pb-24 md:gap-7 lg:grid-cols-4"
-        >
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-          {filtered.length === 0 && (
-            <div className="col-span-full py-24 text-center">
-              <p className="text-sm text-muted-foreground">No products found. Add some from the admin panel!</p>
-            </div>
-          )}
-        </motion.div>
-      </section>
-
+        <div className="store-grid">
+          {products.map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </main>
       <Footer />
-    </main>
+    </>
   )
 }
