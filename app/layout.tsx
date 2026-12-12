@@ -3,8 +3,6 @@ import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
 import { Fraunces } from 'next/font/google'
 import './globals.css'
-import { SmoothScroll } from '@/components/smooth-scroll'
-import { CustomCursor } from '@/components/custom-cursor'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const fraunces = Fraunces({
@@ -16,20 +14,17 @@ const fraunces = Fraunces({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: '#f8f8f8',
+  themeColor: '#f7f5f0',
 }
 
 export const metadata: Metadata = {
-  title: 'RENAISSANCE — The Future of Y2K Fashion',
+  title: 'RENAISSANCE SZN | South African Streetwear',
   description:
-    'RENAISSANCE is a premium Y2K luxury fashion house. Chrome, holographic, and editorial pieces engineered for the future of fashion.',
-  generator: 'v0.app',
+    'Shop Renaissance SZN for South African streetwear, graphic tees, hoodies and accessories.',
   openGraph: {
-    title: 'RENAISSANCE — The Future of Y2K Fashion',
+    title: 'RENAISSANCE SZN | South African Streetwear',
     description:
-      'A premium Y2K luxury fashion house. Chrome, holographic, and editorial pieces engineered for the future of fashion.',
+      'Explore the Renaissance SZN streetwear collection.',
     type: 'website',
   },
 }
@@ -45,8 +40,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${fraunces.variable} bg-background`}
     >
       <body className="font-sans antialiased">
-        <CustomCursor />
-        <SmoothScroll>{children}</SmoothScroll>
+        {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
