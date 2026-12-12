@@ -1,5 +1,46 @@
 import Image from 'next/image'
-import { productOutlines } from '@/lib/product-outlines'
+
+// These photos come from cropped catalog sheets. Use an original photo when one is available.
+const photosToReplace = new Set([
+  '/products/bdg-astronaut-black-tee.png',
+  '/products/bdg-astronaut-white-tee.png',
+  '/products/bdg-block-logo-tee.png',
+  '/products/bdg-chrome-figure-tee.png',
+  '/products/bdg-diamond-figure-tee.png',
+  '/products/billion-dollar-gang-crewneck.png',
+  '/products/crimson-angels-beanie.png',
+  '/products/crimson-heart-tee.png',
+  '/products/crimson-lagos-crest-crew.png',
+  '/products/crimson-monroe-crew.png',
+  '/products/crimson-polo.png',
+  '/products/crimson-script-hoodie.png',
+  '/products/crimson-side-tank.png',
+  '/products/crimson-sleeve-script-crew.png',
+  '/products/faces-grid-tee.png',
+  '/products/flame-side-shorts.png',
+  '/products/girls-first-baby-tee.png',
+  '/products/halo-girl-tank.png',
+  '/products/i-heart-renaissance-tee.png',
+  '/products/infant-boys-club-tee.png',
+  '/products/jack-portrait-tee.png',
+  '/products/logo-seat-joggers.png',
+  '/products/love-tag-baby-tee.png',
+  '/products/love-tag-tee.png',
+  '/products/mowa-shorts.png',
+  '/products/naked-denim-mini.png',
+  '/products/renaissance-00-jersey.png',
+  '/products/renaissance-eagles-hoodie.png',
+  '/products/renaissance-lnd-crop.png',
+  '/products/renaissance-logo-crewneck.png',
+  '/products/renaissance-logo-hoodie.png',
+  '/products/so-sick-tee.png',
+  '/products/vertical-logo-sweats.png',
+  '/products/we-are-fucking-angry-tee.png',
+])
+
+export function hasCatalogPhoto(src: string) {
+  return Boolean(src) && src !== '/placeholder.svg' && !photosToReplace.has(src)
+}
 
 type ProductImageProps = {
   src: string
@@ -8,40 +49,8 @@ type ProductImageProps = {
   preload?: boolean
 }
 
-const sourceSize = 255
-const maximumCoverage = 76
-
 export function ProductImage({ src, alt, sizes, preload }: ProductImageProps) {
-  const slug = /^\/products\/([a-z0-9-]+)\.png$/.exec(src)?.[1]
-  const outline = slug ? productOutlines[slug] : undefined
+  if (!hasCatalogPhoto(src)) return null
 
-  if (!outline) {
-    return <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className="object-contain p-[8%]" />
-  }
-
-  const [left, top, right, bottom, packed] = outline
-  const scale = maximumCoverage / Math.max(right - left, bottom - top)
-  const points = atob(packed)
-  const vertices = []
-
-  for (let index = 0; index < points.length; index += 2) {
-    const x = points.charCodeAt(index) * 100 / sourceSize
-    const y = points.charCodeAt(index + 1) * 100 / sourceSize
-    vertices.push(`${x.toFixed(2)}% ${y.toFixed(2)}%`)
-  }
-
-  return (
-    <div
-      className="absolute"
-      style={{
-        width: `${sourceSize * scale}%`,
-        height: `${sourceSize * scale}%`,
-        left: `${50 - (left + right) * scale / 2}%`,
-        top: `${50 - (top + bottom) * scale / 2}%`,
-        clipPath: `polygon(${vertices.join(', ')})`,
-      }}
-    >
-      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} />
-    </div>
-  )
+  return <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className="object-contain p-[8%]" />
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { ProductImage } from '@/components/product-image'
+import { hasCatalogPhoto, ProductImage } from '@/components/product-image'
 import Link from 'next/link'
 import { ArrowLeft, Heart, Minus, Plus } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
@@ -61,6 +61,9 @@ export default function ProductPage() {
     )
   }
 
+  const hasPhoto = hasCatalogPhoto(product.image)
+  const relatedWithPhotos = related.filter((item) => hasCatalogPhoto(item.image))
+
   return (
     <main className="bg-background">
       <Navbar />
@@ -70,15 +73,17 @@ export default function ProductPage() {
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to shop
         </Link>
 
-        <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <div className="product-image relative aspect-square overflow-hidden">
-            <ProductImage
-              src={product.image || '/placeholder.svg'}
-              alt={product.name}
-              preload
-              sizes="(max-width: 1023px) 100vw, 54vw"
-            />
-          </div>
+        <div className={hasPhoto ? "mt-5 grid items-start gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-16" : "mt-5 max-w-xl pb-14"}>
+          {hasPhoto && (
+            <div className="product-image relative aspect-square overflow-hidden">
+              <ProductImage
+                src={product.image}
+                alt={product.name}
+                preload
+                sizes="(max-width: 1023px) 100vw, 54vw"
+              />
+            </div>
+          )}
 
           {/* Details */}
           <div className="lg:py-4">
@@ -88,6 +93,8 @@ export default function ProductPage() {
             <h1 className="mt-3 text-balance text-4xl leading-none font-extrabold tracking-[-.065em] md:text-6xl">
               {product.name}
             </h1>
+
+            {!hasPhoto && <p className="mt-3 text-sm text-muted-foreground">Product photo unavailable.</p>}
 
             <div className="mt-5 flex items-center gap-3">
               {product.salePrice !== undefined ? (
@@ -170,13 +177,13 @@ export default function ProductPage() {
       </section>
 
       {/* Related */}
-      {related.length > 0 && (
+      {relatedWithPhotos.length > 0 && (
         <section className="store-container py-14 md:py-20">
           <h2 className="store-section-title">
             You may also like
           </h2>
           <div className="store-grid">
-            {related.map((p) => (
+            {relatedWithPhotos.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
