@@ -1,9 +1,22 @@
 import Image from 'next/image'
 
-type PhotoCrop = readonly [top: number, bottom: number, left?: number, right?: number]
+type PhotoCrop = readonly [top: number, bottom: number, left?: number, right?: number, clipPath?: string]
+
+const mowaShortsOutline = `polygon(
+  81.00% 22.00%, 80.56% 21.67%, 61.44% 23.89%, 50.56% 24.44%, 42.33% 24.44%,
+  27.33% 23.56%, 15.22% 23.89%, 14.56% 24.11%, 14.33% 25.11%, 14.78% 28.78%,
+  15.78% 33.00%, 15.78% 34.78%, 15.33% 37.67%, 13.89% 42.89%, 10.56% 52.00%,
+  6.89% 64.22%, 6.78% 66.89%, 7.11% 67.33%, 7.78% 67.56%, 12.56% 67.78%,
+  20.78% 69.67%, 29.56% 72.78%, 34.78% 74.00%, 36.67% 74.67%, 40.56% 77.78%,
+  41.78% 78.22%, 46.67% 78.56%, 47.44% 77.89%, 47.78% 76.67%, 48.44% 76.11%,
+  49.00% 76.11%, 50.00% 77.78%, 51.56% 79.11%, 52.00% 79.11%, 52.67% 78.56%,
+  53.67% 76.56%, 54.11% 76.22%, 68.22% 72.67%, 72.11% 70.89%, 74.11% 69.67%,
+  78.00% 68.89%, 86.00% 68.11%, 90.67% 67.33%, 91.11% 66.56%, 91.00% 65.11%,
+  88.56% 54.56%, 83.11% 38.22%, 82.56% 34.78%, 81.67% 25.33%, 81.22% 24.00%
+)`
 
 // Pixel bounds of the photo inside each 900 × 900 legacy asset.
-// These trims remove the outer padding without tracing the garment.
+// The MOWA outline follows the original garment edge inside its photo.
 const archiveCrops: Partial<Record<string, PhotoCrop>> = {
   'bdg-astronaut-black-tee': [100, 800],
   'bdg-astronaut-white-tee': [102, 797],
@@ -29,7 +42,7 @@ const archiveCrops: Partial<Record<string, PhotoCrop>> = {
   'logo-seat-joggers': [0, 900, 21, 879],
   'love-tag-baby-tee': [65, 834],
   'love-tag-tee': [70, 830],
-  'mowa-shorts': [65, 834],
+  'mowa-shorts': [176, 731, 17, 863, mowaShortsOutline],
   'naked-denim-mini': [65, 834],
   'renaissance-00-jersey': [70, 830],
   'renaissance-eagles-hoodie': [48, 851],
@@ -63,7 +76,7 @@ export function ProductImage({ src, alt, sizes, preload }: ProductImageProps) {
   }
 
   const sourceSize = 900
-  const [top, bottom, left = 0, right = sourceSize] = crop
+  const [top, bottom, left = 0, right = sourceSize, clipPath] = crop
   const width = right - left
   const height = bottom - top
   const scale = 84 / Math.max(width, height)
@@ -80,6 +93,7 @@ export function ProductImage({ src, alt, sizes, preload }: ProductImageProps) {
           height: `${sourceSize / height * 100}%`,
           left: `${-left / width * 100}%`,
           top: `${-top / height * 100}%`,
+          clipPath,
         }}
       >
         <Image src={src} alt={alt} fill sizes={sizes} preload={preload} />
