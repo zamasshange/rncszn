@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { getSiteProducts, products as staticProducts } from '@/lib/products'
 import { ProductCard } from '@/components/product-card'
+import { hasCatalogPhoto } from '@/components/product-image'
 
 const featuredSlugs = [
   'rnc-soldier-chain',
@@ -13,7 +14,7 @@ const featuredSlugs = [
   'ebony-denim-mini',
   'pan-african-logo-tee',
   'girls-first-tee',
-  'renaissance-00-jersey',
+  'horny-ny-tee',
   'camo-graffiti-cap',
 ]
 
@@ -24,7 +25,7 @@ export function FeaturedGrid() {
     getSiteProducts().then(setProducts)
   }, [])
 
-  const bySlug = new Map(products.map((product) => [product.slug, product]))
+  const bySlug = new Map(products.filter((product) => hasCatalogPhoto(product.image)).map((product) => [product.slug, product]))
   const featured = featuredSlugs.flatMap((slug) => {
     const product = bySlug.get(slug)
     if (!product) return []
