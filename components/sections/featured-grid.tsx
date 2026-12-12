@@ -36,12 +36,9 @@ export function FeaturedGrid() {
   return (
     <section className="store-featured" aria-labelledby="featured-heading">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 id="featured-heading" className="store-section-title !mb-2 uppercase">
-            The RNC Archive<span className="store-accent">.</span>
-          </h1>
-          <p className="text-sm text-muted-foreground">Johannesburg streetwear. Y2K graphics and thrift energy.</p>
-        </div>
+        <h1 id="featured-heading" className="store-section-title !mb-0 uppercase">
+          The RNC Archive<span className="store-accent">.</span>
+        </h1>
         <Link href="/shop" className="store-label inline-flex min-h-9 items-center gap-2 hover:underline hover:underline-offset-4">
           Full catalog <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
