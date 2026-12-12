@@ -47,6 +47,44 @@ function mapToSiteProduct(p: DbProduct): Product {
   }
 }
 
+// Archive listings withdrawn from the public storefront.
+const hiddenProductSlugs = new Set([
+  'bdg-astronaut-black-tee',
+  'bdg-astronaut-white-tee',
+  'bdg-block-logo-tee',
+  'bdg-chrome-figure-tee',
+  'bdg-diamond-figure-tee',
+  'billion-dollar-gang-crewneck',
+  'crimson-angels-beanie',
+  'crimson-heart-tee',
+  'crimson-lagos-crest-crew',
+  'crimson-monroe-crew',
+  'crimson-polo',
+  'crimson-script-hoodie',
+  'crimson-side-tank',
+  'crimson-sleeve-script-crew',
+  'faces-grid-tee',
+  'flame-side-shorts',
+  'girls-first-baby-tee',
+  'halo-girl-tank',
+  'i-heart-renaissance-tee',
+  'infant-boys-club-tee',
+  'jack-portrait-tee',
+  'logo-seat-joggers',
+  'love-tag-baby-tee',
+  'love-tag-tee',
+  'mowa-shorts',
+  'naked-denim-mini',
+  'renaissance-00-jersey',
+  'renaissance-eagles-hoodie',
+  'renaissance-lnd-crop',
+  'renaissance-logo-crewneck',
+  'renaissance-logo-hoodie',
+  'so-sick-tee',
+  'vertical-logo-sweats',
+  'we-are-fucking-angry-tee',
+])
+
 const DB_TIMEOUT_MS = 1500
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -78,7 +116,7 @@ export async function getSiteProducts(): Promise<Product[]> {
   try {
     const dbProducts = await withTimeout(getPublishedProducts(), DB_TIMEOUT_MS)
     if (dbProducts.length > 0) {
-      return dbProducts.map(mapToSiteProduct)
+      return dbProducts.filter((product) => !hiddenProductSlugs.has(product.slug)).map(mapToSiteProduct)
     }
   } catch {
     // ignore and fall through
@@ -90,6 +128,8 @@ export async function getSiteProducts(): Promise<Product[]> {
  * Get a single product by slug for the product detail page.
  */
 export async function getSiteProductBySlug(slug: string): Promise<Product | undefined> {
+  if (hiddenProductSlugs.has(slug)) return undefined
+
   try {
     const dbProduct = await withTimeout(dbGetProductBySlug(slug), DB_TIMEOUT_MS)
     if (dbProduct && dbProduct.status === 'published') {
